@@ -1,13 +1,15 @@
 import { PrismaClient } from "./generated/prisma/client.js";
-import { PrismaPg } from "@prisma/adapter-pg";
-import pg from "pg";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 
 import randomExtension from "./extensions/random.js";
 
 const { DATABASE_URL, NODE_ENV } = process.env;
 
-const pool = new pg.Pool({ connectionString: DATABASE_URL });
-const adapter = new PrismaPg(pool);
+if (!DATABASE_URL) {
+  throw new Error("DATABASE_URL is not set");
+}
+
+const adapter = new PrismaLibSql({ url: DATABASE_URL });
 
 const prisma = new PrismaClient({
   adapter,
