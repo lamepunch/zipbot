@@ -49,8 +49,6 @@ Prisma is configured via `prisma.config.ts` (loads `dotenv`, defines the datasou
 bun run task:fetcher       # Run the fetcher task (src/tasks/fetcher.ts)
 ```
 
-**Docker deployment:** the `Dockerfile` and `docker-compose.yml` are unused and mothballed — do not update or rely on them. Production runs Bun directly via `start:prod`.
-
 ## Architecture
 
 ### Command System
@@ -155,7 +153,6 @@ See `.env.example`:
 - `TOKEN` — Discord bot token
 - `DATABASE_URL` — PostgreSQL connection string
 - `NODE_ENV` — `development` enables debug-level pretty logging
-- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — Docker PostgreSQL config
 
 ## Key Files
 
