@@ -37,7 +37,6 @@ model User {
   username    String
   displayName String
   invocations Invocation[]
-  quotes      Quote[]
   submissions Quote[]      @relation("Submitter")
   occurrences Occurrence[]
 }
@@ -99,13 +98,11 @@ model Quote {
   id          Int      @id @default(autoincrement())
   createdAt   DateTime
   submittedAt DateTime @default(now())
-  messageId   String   @unique
-  userId      Int
+  messageId   String
   submitterId Int
   guildId     Int
   channelId   Int
-  content     String
-  user        User     @relation(fields: [userId], references: [id], onUpdate: NoAction)
+  messages    Json
   submitter   User     @relation(name: "Submitter", fields: [submitterId], references: [id], onUpdate: NoAction)
   guild       Guild    @relation(fields: [guildId], references: [id], onUpdate: NoAction)
   channel     Channel  @relation(fields: [channelId], references: [id], onUpdate: NoAction)

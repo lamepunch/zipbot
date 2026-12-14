@@ -1,4 +1,4 @@
-import { ChannelType, Message } from "discord.js";
+import { Message } from "discord.js";
 
 import { formatError } from "../utils/helpers.js";
 
@@ -22,7 +22,7 @@ export default async function messageCreate(message: Message) {
   let isZippable: boolean =
     content.match(/unzip/i) !== null &&
     !author.bot &&
-    channel.type === ChannelType.GuildText &&
+    !channel.isDMBased() &&
     guild !== null;
 
   if (isZippable) {
@@ -36,7 +36,7 @@ export default async function messageCreate(message: Message) {
   }
 
   // Run every extension message trigger
-  if (!author.bot && channel.type === ChannelType.GuildText && guild !== null) {
+  if (!author.bot && !channel.isDMBased() && guild !== null) {
     for (let trigger of triggers) {
       try {
         await trigger(message);

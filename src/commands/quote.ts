@@ -6,6 +6,11 @@ import {
 
 import type { Command } from "../types.js";
 import { QUOTE_EMBED_TITLES, RESPONSE_COLOR } from "../constants.js";
+import {
+  formatQuoteContent,
+  getUniqueIds,
+  parseQuoteMessages,
+} from "../utils/quotes.js";
 
 import prisma from "../prisma.js";
 import log from "../logger.js";
@@ -21,26 +26,38 @@ const QuoteCommand: Command<ChatInputCommandInteraction> = {
   async execute(interaction) {
     let randomQuote = await prisma.quote.findRandom({
       include: {
-        user: true,
         submitter: true,
         guild: true,
         channel: true,
       },
     });
 
-    if (randomQuote) {
+    let messages = randomQuote ? parseQuoteMessages(randomQuote.messages) : [];
+
+    if (randomQuote && messages.length > 0) {
       log.debug(randomQuote, "Random quote found");
 
-      let {
-        id,
-        messageId,
-        createdAt,
-        user,
-        submitter,
-        guild,
-        channel,
-        content,
-      } = randomQuote;
+      let { id, messageId, createdAt, submitter, guild, channel } = randomQuote;
+
+      let uniqueAuthorUserIds = getUniqueIds(messages.map((m) => m.userId));
+      let authors = await prisma.user.findMany({
+        where: { id: { in: uniqueAuthorUserIds } },
+      });
+      let snowflakeByUserId = new Map(
+        authors.map((author) => [author.id, author.snowflakeId]),
+      );
+
+      let authorSnowflakeIds = uniqueAuthorUserIds
+        .map((userId) => snowflakeByUserId.get(userId))
+        .filter((snowflakeId): snowflakeId is string => Boolean(snowflakeId));
+
+      let description = formatQuoteContent(
+        messages.map((m) => ({
+          authorSnowflakeId: snowflakeByUserId.get(m.userId) ?? "unknown",
+          content: m.content,
+        })),
+        { truncate: true },
+      );
 
       let randomTitle =
         QUOTE_EMBED_TITLES[
@@ -54,14 +71,18 @@ const QuoteCommand: Command<ChatInputCommandInteraction> = {
               name: randomTitle,
               icon_url: "https://images.lamepunch.com/thinking.webp",
             },
-            description: `${content}`,
+            description,
             timestamp: createdAt.toISOString(),
             fields: [
-              {
-                name: "Wisdom Dispenser",
-                value: constructMention("🧙", user.snowflakeId),
-                inline: true,
-              },
+              ...(authorSnowflakeIds.length === 1
+                ? [
+                    {
+                      name: "Wisdom Dispenser",
+                      value: constructMention("🧙", authorSnowflakeIds[0]),
+                      inline: true,
+                    },
+                  ]
+                : []),
               {
                 name: "Inscriptor of History",
                 value: constructMention("🤠", submitter.snowflakeId),

@@ -1,4 +1,4 @@
-import { Guild, Message, TextChannel } from "discord.js";
+import { Guild, GuildTextBasedChannel, Message } from "discord.js";
 
 import { RESPONSE_COLOR } from "../constants.js";
 
@@ -10,7 +10,7 @@ export default async function react(message: Message) {
   let { author } = message;
   let { username, displayName } = author;
 
-  let channel = message.channel as TextChannel;
+  let channel = message.channel as GuildTextBasedChannel;
   let guild = channel.guild as Guild;
 
   // Get a random image from the database
