@@ -1,0 +1,19 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, zipbot]
+    steps:
+      - name: Deploy Zipbot
+        run: |
+          git -C /opt/zipbot pull --ff-only
+          /opt/zipbot/etc/deploy.sh
