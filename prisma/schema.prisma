@@ -20,25 +20,28 @@ enum ObjectType {
 }
 
 model Guild {
-  id          Int          @id @default(autoincrement())
-  addedAt     DateTime     @default(now())
-  snowflakeId String       @unique
-  name        String
-  channels    Channel[]
-  invocations Invocation[]
-  quotes      Quote[]
-  words       Word[]
-  occurrences Occurrence[]
+  id                 Int                 @id @default(autoincrement())
+  addedAt            DateTime            @default(now())
+  snowflakeId        String              @unique
+  name               String
+  channels           Channel[]
+  invocations        Invocation[]
+  quotes             Quote[]
+  words              Word[]
+  occurrences        Occurrence[]
+  voiceSubscriptions VoiceSubscription[]
 }
 
 model User {
-  id          Int          @id @default(autoincrement())
-  snowflakeId String       @unique
-  username    String
-  displayName String
-  invocations Invocation[]
-  submissions Quote[]      @relation("Submitter")
-  occurrences Occurrence[]
+  id                 Int                 @id @default(autoincrement())
+  snowflakeId        String              @unique
+  username           String
+  displayName        String
+  invocations        Invocation[]
+  submissions        Quote[]             @relation("Submitter")
+  occurrences        Occurrence[]
+  voiceSubscriptions VoiceSubscription[] @relation("VoiceSubscriber")
+  voiceTargets       VoiceSubscription[] @relation("VoiceTarget")
 }
 
 model Channel {
@@ -135,4 +138,17 @@ model Occurrence {
   guild      Guild    @relation(fields: [guildId], references: [id])
   user       User     @relation(fields: [userId], references: [id])
   channel    Channel  @relation(fields: [channelId], references: [id])
+}
+
+model VoiceSubscription {
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now())
+  guildId      Int
+  subscriberId Int
+  targetId     Int
+  guild        Guild    @relation(fields: [guildId], references: [id])
+  subscriber   User     @relation(name: "VoiceSubscriber", fields: [subscriberId], references: [id])
+  target       User     @relation(name: "VoiceTarget", fields: [targetId], references: [id])
+
+  @@unique([guildId, subscriberId, targetId])
 }

@@ -6,11 +6,13 @@ import loadExtensions from "./loader.js";
 import guildCreate from "./events/GuildCreate.js";
 import messageCreate from "./events/MessageCreate.js";
 import interactionCreate from "./events/InteractionCreate.js";
+import voiceStateUpdate from "./events/VoiceStateUpdate.js";
 
 let client: Client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.MessageContent,
   ],
 });
@@ -18,6 +20,7 @@ let client: Client = new Client({
 client.on(Events.GuildCreate, guildCreate);
 client.on(Events.MessageCreate, messageCreate);
 client.on(Events.InteractionCreate, interactionCreate);
+client.on(Events.VoiceStateUpdate, voiceStateUpdate);
 
 client.on(Events.ClientReady, async (client) => {
   log.debug("clientReady event fired");
