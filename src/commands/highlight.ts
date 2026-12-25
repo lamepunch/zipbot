@@ -4,6 +4,7 @@ import {
   ButtonInteraction,
   ButtonStyle,
   InteractionContextType,
+  italic,
   MessageContextMenuCommandInteraction,
   MessageFlags,
 } from "discord.js";
@@ -75,7 +76,7 @@ async function supersedePreviousReply(
 
   try {
     await previousInteraction.editReply({
-      content: "_Draft updated below._",
+      content: italic("Draft updated below."),
       embeds: [],
       components: [],
     });

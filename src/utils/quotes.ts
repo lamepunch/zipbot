@@ -1,4 +1,7 @@
-import type { MessageContextMenuCommandInteraction } from "discord.js";
+import {
+  userMention,
+  type MessageContextMenuCommandInteraction,
+} from "discord.js";
 
 export const MAX_QUOTE_DESCRIPTION_LENGTH = 4096;
 export const DRAFT_TTL_MS = 15 * 60 * 1000;
@@ -91,7 +94,9 @@ export function formatQuoteContent(
   let isMultiAuthor = uniqueAuthors.length > 1;
 
   let formatted = isMultiAuthor
-    ? messages.map((m) => `<@${m.authorSnowflakeId}>: ${m.content}`).join("\n")
+    ? messages
+        .map((m) => `${userMention(m.authorSnowflakeId)}: ${m.content}`)
+        .join("\n")
     : messages.map((m) => m.content).join("\n");
 
   if (options?.truncate && formatted.length > MAX_QUOTE_DESCRIPTION_LENGTH) {

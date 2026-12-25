@@ -1,7 +1,10 @@
 import {
   ChatInputCommandInteraction,
-  Snowflake,
+  hyperlink,
+  messageLink,
   MessageFlags,
+  Snowflake,
+  userMention,
 } from "discord.js";
 
 import type { Command } from "../types.js";
@@ -15,7 +18,8 @@ import {
 import prisma from "../prisma.js";
 import log from "../logger.js";
 
-const constructMention = (emoji: string, id: Snowflake) => `${emoji} <@${id}>`;
+const constructMention = (emoji: string, id: Snowflake) =>
+  `${emoji} ${userMention(id)}`;
 
 const QuoteCommand: Command<ChatInputCommandInteraction> = {
   data: {
@@ -90,7 +94,10 @@ const QuoteCommand: Command<ChatInputCommandInteraction> = {
               },
               {
                 name: "Permalink",
-                value: `[➡️ View](https://discord.com/channels/${guild.snowflakeId}/${channel.snowflakeId}/${messageId})`,
+                value: hyperlink(
+                  "➡️ View",
+                  messageLink(channel.snowflakeId, messageId, guild.snowflakeId),
+                ),
               },
             ],
             footer: { text: `Quote #${id}` },

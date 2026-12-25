@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction } from "discord.js";
+import { ChatInputCommandInteraction, userMention } from "discord.js";
 
 import type { Command } from "../types.js";
 import log from "../logger.js";
@@ -19,7 +19,7 @@ const EchoCommand: Command<ChatInputCommandInteraction> = {
 
   async execute(interaction) {
     let message = interaction.options.getString("message", true);
-    let content = `<@${interaction.user.id}> said: ${message}`;
+    let content = `${userMention(interaction.user.id)} said: ${message}`;
 
     log.info(
       {

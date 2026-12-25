@@ -3,6 +3,8 @@ import {
   ChatInputCommandInteraction,
   InteractionContextType,
   MessageFlags,
+  unorderedList,
+  userMention,
 } from "discord.js";
 
 import type { Command } from "../types.js";
@@ -114,7 +116,7 @@ const NotifyCommand: Command<ChatInputCommandInteraction> = {
 
       if (existing) {
         await reply(
-          `You're already getting DMs when <@${target.id}> joins a voice channel in this server.`,
+          `You're already getting DMs when ${userMention(target.id)} joins a voice channel in this server.`,
         );
         return;
       }
@@ -133,7 +135,7 @@ const NotifyCommand: Command<ChatInputCommandInteraction> = {
       );
 
       await reply(
-        `You'll get a DM whenever <@${target.id}> joins a voice channel in this server.`,
+        `You'll get a DM whenever ${userMention(target.id)} joins a voice channel in this server.`,
       );
       return;
     }
@@ -151,7 +153,7 @@ const NotifyCommand: Command<ChatInputCommandInteraction> = {
 
       if (result.count === 0) {
         await reply(
-          `You aren't subscribed to notifications for <@${target.id}> in this server.`,
+          `You aren't subscribed to notifications for ${userMention(target.id)} in this server.`,
         );
         return;
       }
@@ -162,7 +164,7 @@ const NotifyCommand: Command<ChatInputCommandInteraction> = {
       );
 
       await reply(
-        `Stopped notifying you when <@${target.id}> joins a voice channel in this server.`,
+        `Stopped notifying you when ${userMention(target.id)} joins a voice channel in this server.`,
       );
       return;
     }
@@ -185,10 +187,11 @@ const NotifyCommand: Command<ChatInputCommandInteraction> = {
       }
 
       let lines = subscriptions.map(
-        (sub) => `- <@${sub.target.snowflakeId}> (${sub.target.displayName})`,
+        (sub) =>
+          `${userMention(sub.target.snowflakeId)} (${sub.target.displayName})`,
       );
       await reply(
-        `You're notified when these users join a voice channel in this server:\n${lines.join("\n")}`,
+        `You're notified when these users join a voice channel in this server:\n${unorderedList(lines)}`,
       );
     }
   },
