@@ -15,19 +15,49 @@ fi
 
 "$BUN" install
 "$BUN" run prisma:generate
-"$BUN" run prisma:migrate
 
+PLIST=""
+DOMAIN=""
+SUDO=""
 if [[ -f "$HOME/Library/LaunchAgents/$LABEL.plist" ]]; then
-  launchctl kickstart -k "gui/$(id -u)/$LABEL"
+  PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+  DOMAIN="gui/$(id -u)"
 elif [[ -f "/Library/LaunchDaemons/$LABEL.plist" ]]; then
-  if ! sudo -n /bin/launchctl kickstart -k "system/$LABEL"; then
-    echo "Error: passwordless sudo is not configured for restarting $LABEL." >&2
-    echo "Run: sudo visudo -f /etc/sudoers.d/zipbot" >&2
-    echo "Add: $(id -un) ALL=(root) NOPASSWD: /bin/launchctl kickstart -k system/$LABEL" >&2
-    exit 1
+  PLIST="/Library/LaunchDaemons/$LABEL.plist"
+  DOMAIN="system"
+  SUDO="sudo -n"
+fi
+
+STOPPED=0
+
+start_service() {
+  if [[ -z "$PLIST" || "$STOPPED" -eq 0 ]]; then
+    return
   fi
+
+  $SUDO /bin/launchctl bootstrap "$DOMAIN" "$PLIST"
+  STOPPED=0
+}
+
+if [[ -n "$PLIST" ]]; then
+  trap start_service EXIT
+
+  if $SUDO /bin/launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+    $SUDO /bin/launchctl bootout "$DOMAIN/$LABEL"
+    for _ in {1..30}; do
+      if ! $SUDO /bin/launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.2
+    done
+  fi
+  STOPPED=1
 else
   echo "Warning: $LABEL.plist not found in LaunchAgents or LaunchDaemons; skipping restart." >&2
 fi
+
+"$BUN" run prisma:migrate
+
+start_service
 
 echo "Deployed $(git rev-parse --short HEAD)"
