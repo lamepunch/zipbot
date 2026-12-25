@@ -1,10 +1,4 @@
-import {
-  bold,
-  channelMention,
-  hyperlink,
-  userMention,
-  VoiceState,
-} from "discord.js";
+import { channelMention, userMention, VoiceState } from "discord.js";
 
 import { formatError } from "../utils/helpers.js";
 import prisma from "../prisma.js";
@@ -36,12 +30,7 @@ export default async function voiceStateUpdate(
     return;
   }
 
-  let channel = channelMention(newState.channelId);
-  let server = hyperlink(
-    bold(guild.name),
-    `https://discord.com/channels/${guild.id}`,
-  );
-  let message = `${userMention(targetSnowflakeId)} joined ${channel} in ${server}.`;
+  let message = `🔊 ${userMention(targetSnowflakeId)} joined ${channelMention(newState.channelId)}.`;
 
   for (let sub of subscriptions) {
     try {
