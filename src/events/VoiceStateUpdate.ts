@@ -1,4 +1,9 @@
-import { channelMention, userMention, VoiceState } from "discord.js";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  VoiceState,
+} from "discord.js";
 
 import { formatError } from "../utils/helpers.js";
 import prisma from "../prisma.js";
@@ -33,8 +38,17 @@ export default async function voiceStateUpdate(
     return;
   }
 
+  let targetName =
+    newState.member?.displayName ??
+    (await newState.client.users.fetch(targetSnowflakeId)).displayName;
+  let channelName = newState.channel?.name ?? "a voice channel";
   let now = Date.now();
-  let message = `🔊 ${userMention(targetSnowflakeId)} joined ${channelMention(newState.channelId)}.`;
+  let message = `🔊 ${targetName} joined ${channelName}.`;
+  let joinButton = new ButtonBuilder()
+    .setLabel(guild.name.slice(0, 80))
+    .setStyle(ButtonStyle.Link)
+    .setURL(`https://discord.com/channels/${guild.id}/${newState.channelId}`);
+  let row = new ActionRowBuilder<ButtonBuilder>().addComponents(joinButton);
 
   for (let sub of subscriptions) {
     let subscriberId = sub.subscriber.snowflakeId;
@@ -59,7 +73,7 @@ export default async function voiceStateUpdate(
 
     try {
       let user = await newState.client.users.fetch(subscriberId);
-      await user.send(message);
+      await user.send({ content: message, components: [row] });
       log.info(context, "Sent voice join notification DM");
     } catch (error) {
       log.warn(
